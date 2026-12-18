@@ -14,5 +14,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://techmarketics.studio/sitemap.xml
-
-Sitemap: https://techmarketics.studio/sitemap.xml
