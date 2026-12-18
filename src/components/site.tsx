@@ -40,10 +40,10 @@ const nav = [
   { to: "/pricing", label: "Price" }, { to: "/about", label: "About" }, { to: "/contact", label: "Contact" }, { to: "/blog", label: "Blogs" },
 ] as const;
 
-export function CtaButton({ children, to = "/contact", variant = "solid" }: { children: React.ReactNode; to?: "/contact" | "/work" | "/services" | "/pricing"; variant?: "solid" | "ghost" }) {
+export function CtaButton({ children, to = "/contact", variant = "solid", onClick }: { children: React.ReactNode; to?: "/contact" | "/work" | "/services" | "/pricing"; variant?: "solid" | "ghost"; onClick?: () => void }) {
   return (
     <Magnetic>
-      <Link to={to} className={variant === "solid"
+      <Link to={to} onClick={onClick} className={variant === "solid"
         ? "group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-shadow hover:glow"
         : "group inline-flex items-center gap-2 rounded-full glass px-6 py-3 font-semibold text-foreground transition-colors hover:border-primary"}>
         {children}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
@@ -128,6 +128,9 @@ export function Navbar() {
                 <Link to={n.to} onClick={() => setOpen(false)} className="block px-3 py-3 text-lg">{n.label}</Link>
               </motion.div>
             ))}
+            <div className="px-3 pt-3">
+              <CtaButton onClick={() => setOpen(false)}>Book a Call</CtaButton>
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>

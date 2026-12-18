@@ -107,7 +107,7 @@
 
 html.light {
   color-scheme: light;
-  --background: oklch(0.98 0.008 120);
+  --background: oklch(0.96 0.008 120);
   --foreground: oklch(0.18 0.01 120);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.01 120);

@@ -49,10 +49,10 @@ export function HeroDecor() {
             <span><span className="block font-display text-lg font-bold">6.4x ROAS</span><span className="text-xs text-muted-foreground">Paid campaigns</span></span>
           </motion.div>
         </motion.div>
-        <motion.div className="absolute left-1/2 top-[13%] -translate-x-1/2" animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: "linear" }}>
-          <Sparkles className="h-5 w-5 text-primary/60" />
-        </motion.div>
       </div>
+      <motion.div className="absolute left-1/2 top-[13%] -translate-x-1/2" animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: "linear" }}>
+        <Sparkles className="h-5 w-5 text-primary/60" />
+      </motion.div>
     </div>
   );
 }
