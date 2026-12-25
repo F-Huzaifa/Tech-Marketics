@@ -18,14 +18,56 @@ const contactDetails = [
 function Page() {
   const [sent, setSent] = useState(false);
   const [submittedPhone, setSubmittedPhone] = useState("");
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const phone = new FormData(e.currentTarget).get("phone");
-    if (typeof phone !== "string") {
-      throw new Error("Phone number field is missing from the contact form submission.");
+    setSubmitError("");
+    setSubmitting(true);
+
+    try {
+      const formData = new FormData(e.currentTarget);
+      const phone = formData.get("phone");
+      if (typeof phone !== "string") {
+        throw new Error("Phone number field is missing from the contact form submission.");
+      }
+
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "dc728cd6-bf8a-4976-b979-531af36c896a",
+          subject: "New Lead from techmarketics.studio",
+          from_name: "Tech Marketics Website",
+          name: formData.get("name"),
+          email: formData.get("email"),
+          phone,
+          service: formData.get("service"),
+          message: formData.get("message"),
+          botcheck: formData.get("botcheck") ?? "",
+        }),
+      });
+      const result: unknown = await response.json();
+      if (
+        !response.ok ||
+        typeof result !== "object" ||
+        result === null ||
+        !("success" in result) ||
+        result.success !== true
+      ) {
+        throw new Error("Web3Forms did not accept the contact form submission.");
+      }
+
+      setSubmittedPhone(phone);
+      setSent(true);
+    } catch {
+      setSubmitError("We couldn't send your message. Please try again or email techmarketics@gmail.com.");
+    } finally {
+      setSubmitting(false);
     }
-    setSubmittedPhone(phone);
-    setSent(true);
   };
 
   return (<>
@@ -44,11 +86,13 @@ function Page() {
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex h-full flex-col items-center justify-center rounded-3xl glass p-12 text-center"><CheckCircle2 className="h-16 w-16 text-primary" /><h3 className="mt-4 text-2xl font-semibold">Thanks! We will be in touch soon.</h3>{submittedPhone && <p className="mt-2 text-sm text-muted-foreground">We will reach you at {submittedPhone}.</p>}</motion.div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl glass p-8">
+            <input type="checkbox" name="botcheck" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
             <div className="grid gap-4 md:grid-cols-2"><input required name="name" autoComplete="name" placeholder="Your name" className={field} /><input required name="email" type="email" autoComplete="email" placeholder="Email" className={field} /></div>
             <input name="phone" type="tel" autoComplete="tel" placeholder="Phone number (optional)" className={field} />
             <select name="service" className={field} defaultValue=""><option value="" disabled>Service you need</option><option>SEO</option><option>Social Media</option><option>Influencer Marketing & Creator Partnerships</option><option>Paid Ads</option><option>Branding</option><option>Web Development</option></select>
             <textarea required name="message" rows={5} placeholder="Tell us about your project" className={field} />
-            <button className="w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground transition-shadow hover:glow">Send message</button>
+            {submitError && <p role="alert" className="text-sm text-destructive">{submitError}</p>}
+            <button type="submit" disabled={submitting} className="w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground transition-shadow hover:glow disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Sending..." : "Send message"}</button>
           </form>)}
       </Reveal>
     </section>
